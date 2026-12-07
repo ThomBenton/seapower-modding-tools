@@ -1,0 +1,25 @@
+{
+  "project": "Sea Power asset project",
+  "verified_reference_model": null,
+  "verified_export_script": null,
+  "verified_blender_version": null,
+  "export_format": null,
+  "expected_object_names": [],
+  "required_texture_names": [],
+  "unit_scale": null,
+  "coordinate_convention": null,
+  "pivot_examples": {},
+  "mod_folder_conventions": null,
+  "animation_conventions": null,
+  "validation": {
+    "dimension_absolute_tolerance_m": 0.005,
+    "dimension_relative_tolerance": 0.001,
+    "compare_object_names": true,
+    "compare_dimensions": true,
+    "compare_triangle_counts": false,
+    "compare_uv_layer_counts": false,
+    "compare_material_slot_counts": false,
+    "compare_pivots": false,
+    "compare_hierarchy": false
+  }
+}

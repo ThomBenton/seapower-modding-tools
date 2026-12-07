@@ -1,0 +1,12 @@
+# Blender
+*.blend1
+*.blend2
+# Working output
+working/
+exports/
+reports/
+validation/
+renders/
+# Python
+__pycache__/
+*.pyc

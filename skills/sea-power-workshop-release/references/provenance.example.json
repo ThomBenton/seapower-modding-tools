@@ -1,0 +1,10 @@
+{
+  "mod": "swe_example_sam",
+  "assets": [
+    { "path": "units/swe_example_sam*.fbx", "source": "modelled from scratch", "author": "me", "licence": "own" },
+    { "path": "units/textures/*_m90*.dds", "source": "own M90 camouflage texture", "author": "me", "licence": "own" },
+    { "path": "units/textures/decals.png", "source": "https://example.org/decal-pack", "author": "Jane Doe", "licence": "CC-BY-4.0" },
+    { "path": "sounds/*.ogg", "source": "own recordings", "author": "me", "licence": "own" }
+  ],
+  "licence_values": "own | CC0 | CC-BY | CC-BY-SA | MIT | public-domain | permission (written permission kept on file) | CC-BY-NC* / CC-BY-ND (review) | unknown | ripped | extracted | private (block)"
+}
