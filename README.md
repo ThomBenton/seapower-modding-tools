@@ -30,7 +30,8 @@ skills/
     scripts/inspect_asset.py, save_working_copy.py, validate_export.py,
             render_previews.py, generate_report.py
   sea-power-mod-check/        config and in-game debugging
-    scripts/scan_mods.py               .ini parse errors, unresolved files, ID/path clashes
+    scripts/scan_mods.py               .ini parse errors, unresolved files, ID/path clashes,
+                                       pale materials (_Color above stock 808080, spec maps without gloss)
     scripts/triage_log.py              group and rank errors in Unity's Player.log
   sea-power-workshop-release/ packaging
     scripts/check_provenance.py        licence gate for every model/texture/sound
