@@ -54,6 +54,8 @@ it actually engages targets.
 - 🤖 `sea-power-mod-check`: `triage_log.py Player.log --ids <unit ids>` groups the errors
   and puts the ones about your unit first. `scan_mods.py` finds .ini typos, missing files
   and clashes with your other mods.
+- If the paint looks pale or washed out in game, look for `MAT!` in the scan before touching
+  the texture: a material `_Color` above the stock `{*}808080ff` renders about twice as bright.
 
 ## 8. Publish
 - 🤖 `sea-power-workshop-release`: `check_provenance.py` blocks any model, texture or sound

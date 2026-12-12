@@ -14,6 +14,10 @@ comments) and reports:
 * IDs: tokens starting with --prefix (e.g. swe_). An ID used in more than one mod is
   listed so you can check the overlap is intentional.
 * path clashes: the same relative file path in more than one mod.
+* materials: a `_Color` brighter than the stock 0.5 grey (`{*}808080ff`). Stock aircraft and
+  ships use 0.5; 1.0 (`{*}ffffffff`) renders the diffuse about twice as bright, so paint
+  and insignia look pale and washed out in game although the texture is right. Also a
+  `_SpecTex` PNG with no alpha channel (no gloss map), which renders as polished paint.
 
 It knows nothing about which keys the game requires. Compare those against a
 known-working mod.
@@ -43,8 +47,9 @@ def parse_ini(path):
         line = raw.strip()
         if not line or line[0] in ";#" or line.startswith("//"):
             continue
-        if line.startswith("[") and line.endswith("]"):
-            current = line[1:-1].strip()
+        hdr = re.match(r"^\[([^\]]+)\]\s*(?:[;#].*|//.*)?$", line)
+        if hdr:
+            current = hdr.group(1).strip()
             seen_sections[current] += 1
             if seen_sections[current] == 2:
                 issues.append({"line": n, "issue": f"section [{current}] appears more than once"})
@@ -60,6 +65,49 @@ def parse_ini(path):
             continue
         issues.append({"line": n, "issue": f"unreadable line: {line[:80]}"})
     return entries, issues, text
+
+
+STOCK_COLOR = 0x80          # stock aircraft / ship materials: _Color=Color,{*}808080ff
+BRIGHT_LIMIT = 0x90
+COLOR_RE = re.compile(r"(?:\{\*\}|#)([0-9a-fA-F]{6})")
+
+
+def png_has_alpha(path):
+    """True/False from the PNG header (colour type 4 or 6, or a tRNS chunk), None if not a PNG."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(33)
+            if head[:8] != b"\x89PNG\r\n\x1a\n":
+                return None
+            if head[25] in (4, 6):
+                return True
+            data = f.read(1 << 16)
+            return b"tRNS" in data
+    except OSError:
+        return None
+
+
+def check_material(entries, mod, by_name):
+    """Material checks for one .ini: returns a list of {line, issue}."""
+    out = []
+    shader = next((e["value"] for e in entries if (e["section"] or "").lower() == "shader" and e["key"].lower() == "path"), "")
+    for e in entries:
+        key = e["key"].lower()
+        if key == "_color":
+            m = COLOR_RE.search(e["value"])
+            if m:
+                rgb = [int(m.group(1)[i:i + 2], 16) for i in (0, 2, 4)]
+                if max(rgb) > BRIGHT_LIMIT:
+                    out.append({"line": e["line"], "issue": f"_Color {m.group(1)} is brighter than the stock 808080 "
+                                f"(x{max(rgb) / STOCK_COLOR:.1f}): the paint will render pale/washed out"
+                                + (f" [{shader}]" if shader else "")})
+        elif key == "_spectex":
+            name = Path(e["value"].replace("\\", "/")).name.lower()
+            for rel in by_name.get(name, []):
+                if rel.lower().endswith(".png") and png_has_alpha(mod / rel) is False:
+                    out.append({"line": e["line"], "issue": f"_SpecTex {name} has no alpha channel (no gloss): renders as polished paint"})
+                    break
+    return out
 
 
 def index_files(root):
@@ -96,7 +144,7 @@ def main():
         rels, by_name = index_files(mod)
         for rel in rels:
             path_owner[rel.lower()].append(mod.name)
-        mod_rep = {"ini_files": 0, "parse_issues": [], "unresolved_refs": [], "ids": []}
+        mod_rep = {"ini_files": 0, "parse_issues": [], "unresolved_refs": [], "material_issues": [], "ids": []}
         ids = set()
         for ini in sorted(mod.rglob("*.ini")):
             mod_rep["ini_files"] += 1
@@ -104,6 +152,8 @@ def main():
             entries, issues, text = parse_ini(ini)
             for i in issues:
                 mod_rep["parse_issues"].append({"file": rel_ini, **i})
+            for i in check_material(entries, mod, by_name):
+                mod_rep["material_issues"].append({"file": rel_ini, **i})
             for e in entries:
                 for m in FILE_RE.findall(e["value"]):
                     name = Path(m.strip().replace("\\", "/")).name.lower()
@@ -126,7 +176,9 @@ def main():
 
     for name, r in report["mods"].items():
         print(f"== {name}: {r['ini_files']} .ini files, {len(r['parse_issues'])} parse issues, "
-              f"{len(r['unresolved_refs'])} unresolved refs, {len(r['ids'])} IDs")
+              f"{len(r['unresolved_refs'])} unresolved refs, {len(r['material_issues'])} material issues, {len(r['ids'])} IDs")
+        for i in r["material_issues"]:
+            print(f"  MAT!   {i['file']}:{i['line']}  {i['issue']}")
         for i in r["parse_issues"]:
             print(f"  PARSE  {i['file']}:{i['line']}  {i['issue']}")
         for u in r["unresolved_refs"]:

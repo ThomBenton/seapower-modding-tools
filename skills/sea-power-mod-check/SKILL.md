@@ -18,7 +18,7 @@ Work from evidence. Don't guess at config keys.
    python scripts/triage_log.py Player.log --ids swe_lvs23 swe_mpq65
    ```
    Issues that mention the unit IDs or a config file are ranked first, then exceptions, errors and warnings.
-3. **Scan the mod:**
+3. **Scan the mod** (also run it when the unit looks wrong rather than broken: pale paint is a `MAT!` finding):
    ```powershell
    python scripts/scan_mods.py "<workshop>\<mod>" --prefix swe_ --game-dir "<game>\<data folder>"
    ```
@@ -45,6 +45,16 @@ python scripts/scan_mods.py modA modB modC --prefix swe_ --output reports/scan.j
   a copy-paste left over from another unit.
 - `REF?`: a file name in a value that isn't in the mod. It may be a real typo, or a file the
   game supplies itself. `--game-dir` removes the second kind.
+- `MAT!`: a material problem that shows only as a look in game, never in the log.
+  - `_Color` brighter than `{*}808080ff`: stock aircraft and ship materials use 0.5 grey. At 1.0
+    (`{*}ffffffff`) the diffuse renders about twice as bright, so the paint and insignia look pale
+    and washed out even though the texture is right (Göteborg, Il-102, E-1B, Su-7). Fix the
+    material, not the texture: set `_Color=Color,{*}808080ff`. If the unit is then too dark, raise
+    the texture colours instead of setting `_Color` back to 1.0.
+  - `_SpecTex` PNG without an alpha channel: no gloss map, so the paint renders as polished
+    gloss. Give it an alpha (matt paint about 60).
+- **"It looks pale / washed out / too white in game"**: run the scan first and check `MAT!`
+  before touching the texture.
 - The scanner doesn't know which keys Sea Power requires. Never report a key as
   "required" or "wrong" without a working example to compare against.
 
